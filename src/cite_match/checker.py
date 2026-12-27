@@ -21,8 +21,11 @@ def check_draft(text: str) -> Report:
     cited_in_paragraph: dict[int, set[int]] = defaultdict(set)
     seen_problems: set[tuple[str, str]] = set()
 
+    matches_by_label: dict[str, list[int]] = {}  # the same source is often cited many times
     for citation in citations:
-        matches = _match(citation, references)
+        if citation.label not in matches_by_label:
+            matches_by_label[citation.label] = _match(citation, references)
+        matches = matches_by_label[citation.label]
         cited.update(matches)  # an ambiguous citation still means its candidates are not "uncited"
         cited_in_paragraph[citation.paragraph].update(matches)
         if len(matches) == 1 or (citation.label, citation.sentence) in seen_problems:

@@ -7,7 +7,8 @@ import re
 from .models import Draft
 
 REFERENCES_HEADING = re.compile(
-    r"^[#*\s]*(?:\d+\.?\s+)?(?:references|reference list|bibliography|works cited|literature cited)[*:\s]*$",
+    r"^[#* \t]*(?:\d+\.?[ \t]+)?"
+    r"(?:references|reference list|bibliography|works cited|literature cited)[*: \t]*$",
     re.IGNORECASE | re.MULTILINE,
 )
 NEXT_HEADING = re.compile(

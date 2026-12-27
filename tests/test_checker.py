@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 
 import pytest
@@ -104,3 +105,18 @@ def test_batch_holds_only_the_references_its_paragraph_cites():
 def test_draft_without_citations_is_explained():
     with pytest.raises(DraftError, match="No in-text citations"):
         check("Nothing cited here.", "Smith, J. (2020). T.")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Shown [1]." + "\n" * 200_000,
+        "#" * 200_000 + "\n\nShown [1].",
+        "Shown [1]. (Aa 2020" + ", 2020" * 30_000,
+    ],
+    ids=["blank lines", "hash signs", "unclosed bracket"],
+)
+def test_repetitive_text_does_not_hang(body):
+    start = time.perf_counter()
+    check(body, "[1] A, B. (2001). X.")
+    assert time.perf_counter() - start < 5

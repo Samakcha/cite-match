@@ -22,7 +22,7 @@ CONFIDENCE_INTERVAL = re.compile(r"\bCI\W{0,3}$")  # "95% CI [12, 45]" is not a 
 
 LETTERS = r"(?:\s*,\s*[a-z]\b(?!\.))*"  # "2021a,b"
 YEARS = rf"(?<![\w.]){YEAR}{LETTERS}(?:\s*,\s*{YEAR}{LETTERS})*(?![\w-])"
-BRACKETED = re.compile(rf"[(\[]([^()\[\]]*{YEAR}[^()\[\]]*)[)\]]")
+BRACKETED = re.compile(r"[(\[]([^()\[\]]*)[)\]]")
 ONLY_YEARS = re.compile(rf"^\s*({YEARS})\s*(?:[,:]\s*(?:pp?\.|para\.|\d).*)?$")
 ABBREVIATION = re.compile(r"\s*(?:\([A-Z]{2,}\)|\[[A-Z]{2,}\])")  # "World Health Organization [WHO]"
 

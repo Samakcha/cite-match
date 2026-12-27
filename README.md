@@ -28,6 +28,8 @@ to the app, so some of it may already exist there.
 
 ## Run it
 
+Needs Python 3.10 or newer.
+
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
