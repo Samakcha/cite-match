@@ -53,6 +53,11 @@ def test_different_second_author_is_not_a_match():
     ("citation", "reference"),
     [
         ("(Muller, 2017)", "Müller, A. (2017). T."),
+        ("(Bird, 2002)", "Bird A. (2002). T."),
+        ("(Lee and Zhang, 2014)", "Lee C-Y, Zhang B-T. 2014. T."),
+        ("(van der Berg et al., 2019)", "Van der Berg A.B., Li C., Wu D. (2019). T."),
+        ("(Zhu et al., 2016a)", "Zhu H, Wang G, Qian J. (2016). T."),
+        ("(CDC, 2021)", "Centers for Disease Control and Prevention (CDC). (2021). T."),
         ("(WHO, 2022)", "World Health Organization. (2022). T."),
         ("(World Health Organization [WHO], 2022)", "World Health Organization. (2022). T."),
         (
@@ -70,6 +75,16 @@ def test_author_year_text_with_a_numbered_list():
     report = check("Shown (Smith, 2020).", "1. Smith, J. (2020). T.")
     assert report.style == "author-year"
     assert not report.missing and not report.uncited
+
+
+def test_round_bracket_numbers_are_citations_when_they_cover_the_list():
+    report = check("One (1, 2). Two (3).", "1. A, B. X.\n2. C, D. Y.\n3. E, F. Z.\n4. G, H. W.")
+    assert (report.style, report.uncited) == ("numeric", ["G, H. W."])
+
+
+def test_stray_round_bracket_numbers_do_not_hide_an_unsupported_style():
+    with pytest.raises(DraftError, match="Superscript"):
+        check("Superscript1 text in 2 dogs (2).", *[f"{n}. Entry." for n in range(1, 10)])
 
 
 def test_entry_without_a_year_is_unreadable_not_uncited():

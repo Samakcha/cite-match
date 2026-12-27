@@ -8,11 +8,10 @@ from .document import split_blocks
 from .models import Reference
 from .names import YEAR, normalize
 
-NUMBER_LABEL = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)])\s+")
+NUMBER_LABEL = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)])(?:\s+|(?=[^\W\d]))")
 DOI = re.compile(r"\b10\.\d{4,9}/\S+")
 YEAR_IN_PARENTHESES = re.compile(rf"\(({YEAR})[^()]*\)")
 ANY_YEAR = re.compile(rf"(?<![\w/.-])({YEAR})(?![\w/-])")
-SURNAME_BEFORE_INITIALS = re.compile(r"([^\W\d_][^,.&()]*), (?:[^\W\d_]\.[ -]?)+")
 
 
 def is_numbered(lines: list[str]) -> bool:
@@ -38,21 +37,10 @@ def _parse_entry(text: str, number: int) -> Reference:
     doi = DOI.search(text)
     text_without_links = re.sub(r"https?://\S+", "", DOI.sub("", text))
     year = YEAR_IN_PARENTHESES.search(text_without_links) or ANY_YEAR.search(text_without_links)
-    author, second_author = _parse_authors(text_without_links[: year.start()]) if year else (None, None)
     return Reference(
         text=text,
         number=number,
-        author=author,
-        second_author=second_author,
+        authors=normalize(text_without_links[: year.start()]) or None if year else None,
         year=year[1] if year else None,
         doi=doi[0].rstrip(".,;)]").lower() if doi else None,
     )
-
-
-def _parse_authors(before_year: str) -> tuple[str | None, str | None]:
-    """'Smith, J., & Lee, K. ' -> ('smith', 'lee'). Group authors have no comma and are kept whole."""
-    first = before_year.split(",")[0]
-    first = re.sub(r"\s+[A-Z]{1,3}\.?\s*$", "", first)  # "Smith JA" in Vancouver-style names
-    surnames = SURNAME_BEFORE_INITIALS.findall(re.sub(r"\band\b", "&", before_year))
-    second = normalize(surnames[1]) if len(surnames) > 1 else None
-    return normalize(first) or None, second

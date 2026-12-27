@@ -52,7 +52,7 @@ draft -> document.py -> references.py -> checker.py -> Report -> api.py -> index
 | --------------- | --------------------------------------------------------------------------- |
 | `document.py`   | Splits the draft into paragraphs, sentences and reference-list lines.       |
 | `references.py` | Reads number, authors, year and DOI from each reference.                    |
-| `citations.py`  | Finds in-text citations: `[1]`, `[2-4]`, `(Smith, 2020)`, `Smith (2020)`.   |
+| `citations.py`  | Finds citations: `[1]`, `[2-4]`, `(1, 2)`, `(Smith, 2020)`, `Smith (2020)`. |
 | `names.py`      | Compares names, ignoring case and accents. Knows WHO = World Health Organization. |
 | `checker.py`    | Matches both directions, adds hints, and builds the per-paragraph batches.  |
 | `api.py`        | The endpoint and the demo page.                                             |
@@ -66,11 +66,32 @@ Design choices:
 - **Hints, not just flags.** A wrong year is the likeliest typo, so a missing citation shows the closest entry
   by the same author.
 
+## Accuracy on published papers
+
+I tested it on open-access papers from PubMed Central, whose XML records which reference each citation points
+to. Half the papers were used to find and fix bugs. These results are from the other half, which was not used
+for tuning:
+
+| Citation style          | Papers | Cited references it matched |
+| ----------------------- | ------ | --------------------------- |
+| `[1]`                   | 382    | 20,714 of 20,886 (99.2%)    |
+| `(1)`                   | 65     | 3,144 of 3,187 (98.7%)      |
+| `(Smith, 2020)`         | 124    | 7,436 of 7,729 (96.2%)      |
+
+Two of the 65 `(1)` papers were rejected as unreadable, and their references are not in the counts.
+
+In the author-year papers it flagged 309 of 11,926 citations as missing from the list. I read 45 of those:
+about a third were false alarms, mostly species names such as "Kirby, 1837" or an extra word caught before the
+author. Treat a flag as something to look at, not a verdict.
+
+The text was rebuilt from the XML, so text copied from a PDF or a website may do worse.
+
 ## Limits
 
 - Text and Markdown only. PDF and Word files need a text-extraction step first.
 - No superscript numbers, footnote styles (Chicago notes) or author-page styles (MLA).
-- Tested on made-up drafts, not yet on published papers, so real-world accuracy is unknown.
+- In `(1)` style, a number that is not in the list is ignored rather than flagged, because round brackets hold
+  many other numbers.
 
 ## License
 

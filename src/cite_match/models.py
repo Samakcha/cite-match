@@ -11,8 +11,7 @@ class Reference:
 
     text: str
     number: int  # the printed number, or the position in the list if it has none
-    author: str | None  # first author, normalized for comparison
-    second_author: str | None
+    authors: str | None  # everything before the year, normalized: "smith j lee k"
     year: str | None  # may carry a letter: "2020a"
     doi: str | None
 
