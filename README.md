@@ -86,7 +86,9 @@ In the author-year papers it flagged 309 of 11,926 citations as missing from the
 about a third were false alarms, mostly species names such as "Kirby, 1837" or an extra word caught before the
 author. Treat a flag as something to look at, not a verdict.
 
-The text was rebuilt from the XML, so text copied from a PDF or a website may do worse.
+That text was rebuilt from the XML. I also copied five papers straight from the Frontiers (2), MDPI, PLOS and
+PubMed Central websites: every reference was matched and nothing was wrongly flagged as missing. Other sites
+and PDFs may lay out their lists differently.
 
 ## Limits
 
