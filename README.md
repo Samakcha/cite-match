@@ -52,7 +52,7 @@ draft -> document.py -> references.py -> checker.py -> Report -> api.py -> index
 
 | File            | Job                                                                         |
 | --------------- | --------------------------------------------------------------------------- |
-| `document.py`   | Splits the draft into paragraphs, sentences and reference-list lines.       |
+| `document.py`   | Splits the draft into paragraphs, sentences and a tidied reference list.    |
 | `references.py` | Reads number, authors, year and DOI from each reference.                    |
 | `citations.py`  | Finds citations: `[1]`, `[2-4]`, `(1, 2)`, `(Smith, 2020)`, `Smith (2020)`. |
 | `names.py`      | Compares names, ignoring case and accents. Knows WHO = World Health Organization. |

@@ -37,7 +37,7 @@ SENTENCE_STARTERS = re.compile(
     r"^(?:In|As|The|While|Although|However|Both|Since|Like|Unlike|After|Following|When|Whereas|Similarly|"
     r"Moreover|Furthermore|Additionally|Recently|Later|Thus|Then|Also|And|But|By|For|From|Here|Finally|"
     r"Conversely|Specifically|Notably|Consequently|Previously|Subsequently|Interestingly|Importantly|Indeed|"
-    r"Therefore|Hence|Nevertheless|Nonetheless|Overall|Firstly|Secondly|Thirdly|First|Second|Third|Lastly),?\s+"
+    r"Therefore|Hence|Nevertheless|Nonetheless|Overall|Firstly|Secondly|Thirdly|First|Second|Third|Lastly|See),?\s+"
 )
 NOT_AUTHORS = re.compile(
     r"^(?:January|February|March|April|May|June|July|August|September|October|November|December|"

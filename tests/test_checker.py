@@ -120,3 +120,46 @@ def test_repetitive_text_does_not_hang(body):
     start = time.perf_counter()
     check(body, "[1] A, B. (2001). X.")
     assert time.perf_counter() - start < 5
+
+
+# The layouts below are how reference lists come out when copied from these websites.
+WEBSITE_LISTS = {
+    "Frontiers": """1
+
+SmithJ. A.O'NeilB.et al. (2020). First title. J. Ex.8, 1–9. doi: 10.5555/a.1
+
+Pubmed Abstract
+CrossRef
+Google Scholar
+View reference in article
+2
+
+de LangeF. P. (2021). Second title. J. Ex.9, 1–9. doi: 10.5555/a.2
+
+CrossRef
+Google Scholar
+View reference in article
+Summary
+Keywords
+
+sleep, memory""",
+    "MDPI": """Smith, J.A.; O'Neil, B. First title. J. Ex. 2020, 8, 1–9. [Google Scholar] [CrossRef] [Scilit]
+de Lange, F.P. Second title. J. Ex. 2021, 9, 1–9. [Google Scholar] [CrossRef] [PubMed]
+Disclaimer/Publisher’s Note: The statements are those of the authors.
+
+© 2024 by the authors.
+Article Metrics""",
+    "PLOS": """1.Smith JA, O'Neil B. First title. J Ex. 2020;8:1–9.
+View ArticlePubMed/NCBIGoogle Scholar
+2.de Lange FP. Second title. J Ex. 2021;9:1–9.
+View ArticleGoogle Scholar""",
+}
+
+
+@pytest.mark.parametrize("website", WEBSITE_LISTS)
+@pytest.mark.parametrize("body", ["Shown [1]. Also [2].", "Shown (Smith et al., 2020). See de Lange (2021)."])
+def test_reads_lists_copied_from_journal_websites(website, body):
+    report = check_draft(f"{body}\n\nReferences\n{WEBSITE_LISTS[website]}")
+    assert (report.citation_count, report.reference_count) == (2, 2)
+    assert (report.missing, report.uncited, report.unreadable) == ([], [], [])
+    assert "Scholar" not in report.batches[0].text

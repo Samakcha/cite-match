@@ -11,6 +11,7 @@ from .names import YEAR, normalize
 NUMBER_LABEL = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)])(?:\s+|(?=[^\W\d]))")
 DOI = re.compile(r"\b10\.\d{4,9}/\S+")
 YEAR_IN_PARENTHESES = re.compile(rf"\(({YEAR})[^()]*\)")
+GLUED_INITIAL = re.compile(r"(?<=[^\W\d_A-Z])(?=[A-Z]\.)")  # "SmithJ. A." when copied from some websites
 ANY_YEAR = re.compile(rf"(?<![\w/.-])({YEAR})(?![\w/-])")
 
 
@@ -37,10 +38,11 @@ def _parse_entry(text: str, number: int) -> Reference:
     doi = DOI.search(text)
     text_without_links = re.sub(r"https?://\S+", "", DOI.sub("", text))
     year = YEAR_IN_PARENTHESES.search(text_without_links) or ANY_YEAR.search(text_without_links)
+    authors = GLUED_INITIAL.sub(" ", text_without_links[: year.start()]) if year else ""
     return Reference(
         text=text,
         number=number,
-        authors=normalize(text_without_links[: year.start()]) or None if year else None,
+        authors=normalize(authors) or None,
         year=year[1] if year else None,
         doi=doi[0].rstrip(".,;)]").lower() if doi else None,
     )
